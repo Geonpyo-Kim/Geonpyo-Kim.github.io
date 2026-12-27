@@ -1,0 +1,75 @@
+{
+  "experience": [
+    {
+      "period": "Jun 2026 – Present",
+      "org": "CORE-AI Lab, DGIST",
+      "role": "Undergraduate Researcher · Prof. Jinhyun So",
+      "bullets": [
+        "Developing robot policies for dexterous manipulation with a multi-finger gripper.",
+        "Exploring the integration of human biosignals (sEMG, EIM) into Physical AI toward scalable, force-aware manipulation."
+      ]
+    },
+    {
+      "period": "Sep 2025 – Jun 2026",
+      "org": "CSI Lab, DGIST",
+      "role": "Undergraduate Researcher · Prof. Kyung-Joon Park",
+      "bullets": [
+        "Researched safety-critical integration of Vision-Language Models (VLMs) with MoveIt 2.",
+        "Researched Multi-Agent Path Finding (MAPF) algorithms for large-scale industrial logistics."
+      ]
+    }
+  ],
+  "education": [
+    {
+      "period": "Feb 2022 – Feb 2028",
+      "institution": "Daegu Gyeongbuk Institute of Science and Technology (DGIST)",
+      "degree": "B.S. in Computer Science (Expected)",
+      "gpa": [
+        "GPA 3.97 / 4.30",
+        "Major 4.20 / 4.30"
+      ]
+    },
+    {
+      "period": "Jun 2023 – Aug 2023",
+      "institution": "University of California, Berkeley",
+      "degree": "Visiting Student, EECS",
+      "gpa": [
+        "GPA 4.00 / 4.00"
+      ]
+    }
+  ],
+  "awards": [
+    {
+      "date": "Nov 2026",
+      "title": "Gold Prize, Undergraduate Paper Competition",
+      "org": "KIIT",
+      "detail": "Awarded Gold Prize for first-authored paper at the 2026 KIIT Fall Conference."
+    },
+    {
+      "date": "Spring 2026",
+      "title": "Dean's List",
+      "org": "DGIST (4.30 / 4.30)",
+      "detail": ""
+    }
+  ],
+  "scholarships": [
+    {
+      "date": "Oct 2026",
+      "title": "Chun-gok Scholarship",
+      "org": "Chun-gok Scholarship Foundation",
+      "detail": "Selected among undergraduates in the Daegu-Gyeongsan region through foundation-level review."
+    },
+    {
+      "date": "Aug 2026",
+      "title": "OK Bae & Jung Scholarship",
+      "org": "OK Financial Group",
+      "detail": "Selected as a recipient of one of the largest scholarships in South Korea."
+    },
+    {
+      "date": "Feb 2023",
+      "title": "Peer Counselor Scholarship",
+      "org": "DGIST",
+      "detail": "Provided peer mentoring and served as the representative for the DGIST Freshman Class Program."
+    }
+  ]
+}

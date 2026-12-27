@@ -1,0 +1,21 @@
+{
+  "recentCount": 2,
+  "items": [
+    {
+      "title": "Desktop AI Usage Widget",
+      "description": "Lightweight desktop widget monitoring daily AI quota usage directly on the wallpaper.",
+      "featured": false,
+      "media": "",
+      "mediaType": "placeholder-widget",
+      "links": []
+    },
+    {
+      "title": "Zotero Reading Grass",
+      "description": "Contribution-heatmap site tracking daily paper reading dates synced from Zotero.",
+      "featured": true,
+      "media": "",
+      "mediaType": "placeholder-zotero",
+      "links": []
+    }
+  ]
+}

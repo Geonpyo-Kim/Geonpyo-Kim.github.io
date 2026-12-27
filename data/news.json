@@ -1,0 +1,56 @@
+{
+  "initialVisible": 4,
+  "items": [
+    {
+      "date": "Nov 2026",
+      "icon": "trophy",
+      "accent": true,
+      "html": "Awarded the <strong>Gold Prize</strong> at the KIIT Fall Conference Undergraduate Paper Competition.",
+      "photo": "assets/images/news/kiit-award.jpg",
+      "photoCaption": "Gold Prize — KIIT Fall Conference (Nov 2026)",
+      "photoPosition": "center 22%"
+    },
+    {
+      "date": "Oct 2026",
+      "icon": "scroll",
+      "accent": false,
+      "html": "Selected for the <strong>Chun-gok Scholarship</strong> (Chun-gok Scholarship Foundation)."
+    },
+    {
+      "date": "Aug 2026",
+      "icon": "scroll",
+      "accent": true,
+      "html": "Awarded the <strong>OK Bae &amp; Jung Scholarship</strong> (17th Cohort, OK Financial Group).",
+      "photo": "assets/images/news/ok-scholarship.jpg",
+      "photoCaption": "OK Bae & Jung Scholarship Certificate (Aug 2026)",
+      "photoPosition": "center center"
+    },
+    {
+      "date": "Jun 2026",
+      "icon": "robot",
+      "accent": false,
+      "html": "Joined the <strong>CORE-AI Lab</strong> at DGIST (Prof. Jinhyun So)."
+    },
+    {
+      "date": "Spring 2026",
+      "icon": "star",
+      "accent": true,
+      "html": "Named to the <strong>DGIST Dean's List</strong> (4.30 / 4.30).",
+      "photo": "assets/images/news/deans-list.jpg",
+      "photoCaption": "DGIST Dean's List (Spring 2026)",
+      "photoPosition": "center 26%"
+    },
+    {
+      "date": "Sep 2025",
+      "icon": "robot_teal",
+      "accent": false,
+      "html": "Joined the <strong>CSI Lab</strong> at DGIST (Prof. Kyung-Joon Park)."
+    },
+    {
+      "date": "Sep 2025",
+      "icon": "shield",
+      "accent": false,
+      "html": "Completed mandatory military service in the <strong>Republic of Korea Army</strong>."
+    }
+  ]
+}

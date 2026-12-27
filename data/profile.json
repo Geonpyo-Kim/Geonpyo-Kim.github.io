@@ -1,0 +1,49 @@
+{
+  "name": "Geonpyo Kim",
+  "koreanName": "김건표",
+  "siteTitle": "Geonpyo Kim",
+  "siteDescription": "Geonpyo Kim — Undergraduate researcher in Robotics & Physical AI at DGIST.",
+  "siteUrl": "https://geonpyo-kim.github.io",
+  "email": "geonpyo.kim@dgist.ac.kr",
+  "portraitMain": "assets/images/profile-main.jpg",
+  "portraitHover": "assets/images/profile-hover.jpg",
+  "cvPath": "assets/cv.pdf",
+  "bio": [
+    "I am an undergraduate student in Computer Science at <a href=\"https://www.dgist.ac.kr\" target=\"_blank\" rel=\"noopener noreferrer\">DGIST</a> and an undergraduate researcher at the <strong>CORE-AI Lab</strong> advised by Prof. Jinhyun So. Previously, I worked at the <strong>CSI Lab</strong> with Prof. Kyung-Joon Park.",
+    "My research focuses on dexterous robotic manipulation, Vision-Language-Action (VLA) models, human biosignals (sEMG, EIM) for force-aware Physical AI, and safety-critical VLM integration with motion planning."
+  ],
+  "links": [
+    {
+      "label": "Email",
+      "icon": "email",
+      "url": "mailto:geonpyo.kim@dgist.ac.kr",
+      "accent": false
+    },
+    {
+      "label": "Scholar",
+      "note": "soon",
+      "icon": "scholar",
+      "url": "",
+      "accent": false
+    },
+    {
+      "label": "GitHub",
+      "icon": "github",
+      "url": "https://github.com/Geonpyo-Kim",
+      "accent": false
+    },
+    {
+      "label": "LinkedIn",
+      "icon": "linkedin",
+      "url": "https://www.linkedin.com/in/tyresekim",
+      "accent": false
+    },
+    {
+      "label": "Zotero Log",
+      "note": "soon",
+      "icon": "zotero",
+      "url": "",
+      "accent": true
+    }
+  ]
+}
