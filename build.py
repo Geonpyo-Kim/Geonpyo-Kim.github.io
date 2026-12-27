@@ -351,6 +351,14 @@ def render_layout(
 
   <script>
     (function () {{
+      // Ensure every external link opens in a new tab safely
+      document.querySelectorAll('a[href^="http://"], a[href^="https://"]').forEach(function (a) {{
+        if (a.hostname && a.hostname !== window.location.hostname) {{
+          a.setAttribute('target', '_blank');
+          a.setAttribute('rel', 'noopener noreferrer');
+        }}
+      }});
+
       // Expandable click-to-pin toggle (works smoothly alongside desktop hover)
       document.querySelectorAll('[data-expandable]').forEach(function (el) {{
         el.addEventListener('click', function (e) {{
@@ -656,12 +664,17 @@ def build_home(profile: dict, news: dict, pubs: dict, cv_sec: dict, builds: dict
     post_items_html = []
     for p in recent_posts:
         if p["thumbnail"]:
-            thumb_src = p["thumbnail"] if p["thumbnail"].startswith(("http://", "https://")) else p["thumbnail"]
-            thumb = f'<div class="post-thumb-sm"><img src="{esc(thumb_src)}" alt="" loading="lazy" /></div>'
+            thumb_src = p["thumbnail"]
+            post_items_html.append(f"""            <a href="blog/{esc(p["slug"])}/" class="post-preview">
+              <div class="post-thumb-sm"><img src="{esc(thumb_src)}" alt="" loading="lazy" /></div>
+              <div style="min-width:0">
+                <div class="post-preview-title">{esc(p["title"])}</div>
+                <div class="post-preview-meta">{esc(p["category"])} · {esc(p["lang"])}</div>
+              </div>
+              <time class="post-preview-date">{esc(p["date"])}</time>
+            </a>""")
         else:
-            thumb = f'<div class="post-thumb-sm">{esc(p["thumbnailLabel"])}</div>'
-        post_items_html.append(f"""            <a href="blog/{esc(p["slug"])}/" class="post-preview">
-              {thumb}
+            post_items_html.append(f"""            <a href="blog/{esc(p["slug"])}/" class="post-preview post-preview--no-thumb">
               <div style="min-width:0">
                 <div class="post-preview-title">{esc(p["title"])}</div>
                 <div class="post-preview-meta">{esc(p["category"])} · {esc(p["lang"])}</div>
@@ -767,14 +780,19 @@ def build_blog_index(profile: dict, posts: list[dict]) -> str:
 
     cards = []
     for p in posts:
+        summary_html = f'<p class="blog-card-summary">{esc(p["summary"])}</p>' if p["summary"] else ""
         if p["thumbnail"]:
             thumb_src = p["thumbnail"] if p["thumbnail"].startswith(("http://", "https://")) else f'../{p["thumbnail"]}'
-            thumb_html = f'<div class="blog-card-thumb" style="padding:0"><img src="{esc(thumb_src)}" alt="{esc(p["title"])}" loading="lazy" /></div>'
+            cards.append(f"""          <a href="{esc(p["slug"])}/" class="blog-card" data-category="{esc(p["category"])}">
+            <div class="blog-card-thumb" style="padding:0"><img src="{esc(thumb_src)}" alt="{esc(p["title"])}" loading="lazy" /></div>
+            <div>
+              <div class="post-preview-meta">{esc(p["date"])} · {esc(p["category"])} · {esc(p["lang"])}</div>
+              <h2 class="blog-card-title">{esc(p["title"])}</h2>
+              {summary_html}
+            </div>
+          </a>""")
         else:
-            thumb_html = f'<div class="blog-card-thumb"><strong>{esc(p["thumbnailLabel"])}</strong></div>'
-        summary_html = f'<p class="blog-card-summary">{esc(p["summary"])}</p>' if p["summary"] else ""
-        cards.append(f"""          <a href="{esc(p["slug"])}/" class="blog-card" data-category="{esc(p["category"])}">
-            {thumb_html}
+            cards.append(f"""          <a href="{esc(p["slug"])}/" class="blog-card blog-card--no-thumb" data-category="{esc(p["category"])}">
             <div>
               <div class="post-preview-meta">{esc(p["date"])} · {esc(p["category"])} · {esc(p["lang"])}</div>
               <h2 class="blog-card-title">{esc(p["title"])}</h2>

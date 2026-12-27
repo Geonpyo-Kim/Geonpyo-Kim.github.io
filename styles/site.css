@@ -1043,6 +1043,11 @@ img {
   border-color: rgba(224, 96, 31, 0.45);
 }
 
+.post-preview--no-thumb {
+  grid-template-columns: minmax(0, 1fr) auto;
+  padding: 12px 14px;
+}
+
 .post-thumb-sm {
   width: 96px;
   height: 58px;
@@ -1089,6 +1094,9 @@ img {
 @media (max-width: 600px) {
   .post-preview {
     grid-template-columns: 76px minmax(0, 1fr);
+  }
+  .post-preview--no-thumb {
+    grid-template-columns: minmax(0, 1fr);
   }
   .post-thumb-sm {
     width: 76px;
@@ -1149,6 +1157,11 @@ img {
 .blog-card:hover {
   background: var(--nb-wash);
   border-color: rgba(224, 96, 31, 0.45);
+}
+
+.blog-card--no-thumb {
+  grid-template-columns: 1fr;
+  padding: 16px 18px;
 }
 
 @media (max-width: 600px) {
