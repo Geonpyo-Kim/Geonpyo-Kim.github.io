@@ -333,7 +333,6 @@ def render_layout(
 
       <footer class="nb-footer">
         <span>© Geonpyo Kim</span>
-        <span>DGIST · Daegu, South Korea</span>
       </footer>
     </div>
   </div>
@@ -410,14 +409,17 @@ def render_layout(
 # =============================================================================
 # Component Renderers
 # =============================================================================
-def render_build_media(item: dict, prefix: str) -> str:
+def render_build_media(item: dict, prefix: str, allow_lightbox: bool = False) -> str:
     media = item.get("media", "")
     mtype = item.get("mediaType", "")
     if media:
         src = media if media.startswith(("http://", "https://")) else f"{prefix}{media}"
+        bg = item.get("mediaBg", "#ffffff")
+        fit = item.get("mediaFit", "cover")
         if media.lower().endswith((".mp4", ".webm")):
-            return f'<div class="build-media"><video src="{esc(src)}" autoplay loop muted playsinline></video></div>'
-        return f'<div class="build-media"><img src="{esc(src)}" alt="{esc(item["title"])}" loading="lazy" /></div>'
+            return f'<div class="build-media" style="background:{esc(bg)}"><video src="{esc(src)}" style="object-fit:{esc(fit)}" autoplay loop muted playsinline></video></div>'
+        lb_attrs = f' data-lightbox-src="{esc(src)}" data-lightbox-cap="{esc(item["title"])}" style="background:{esc(bg)};cursor:zoom-in;"' if allow_lightbox else f' style="background:{esc(bg)}"'
+        return f'<div class="build-media"{lb_attrs}><img src="{esc(src)}" alt="{esc(item["title"])}" style="object-fit:{esc(fit)}" loading="lazy" /></div>'
 
     if mtype == "placeholder-widget":
         return """<div class="build-media"><div class="mock-widget">
@@ -884,7 +886,7 @@ def build_side_builds_page(profile: dict, builds: dict) -> str:
         )
         links_block = f'<div class="pub-btn-group" style="margin-top:10px">{links_html}</div>' if links_html else ""
         cards.append(f"""          <article class="{cls}">
-            {render_build_media(b, prefix)}
+            {render_build_media(b, prefix, allow_lightbox=True)}
             <div>
               <div class="build-title-row">
                 <h2 class="build-title">{esc(b["title"])}</h2>

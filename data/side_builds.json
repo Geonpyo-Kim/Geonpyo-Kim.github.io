@@ -3,10 +3,12 @@
   "items": [
     {
       "title": "Desktop AI Usage Widget",
-      "description": "Lightweight desktop widget monitoring daily AI quota usage directly on the wallpaper.",
+      "description": "Lightweight desktop widget monitoring remaining AI usage quotas across Antigravity, Claude, and ChatGPT.",
       "featured": false,
-      "media": "",
-      "mediaType": "placeholder-widget",
+      "media": "assets/images/builds/ai-usage-widget.jpg",
+      "mediaFit": "contain",
+      "mediaBg": "#161a22",
+      "mediaType": "image",
       "links": []
     },
     {
