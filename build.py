@@ -322,7 +322,7 @@ def render_layout(
       <header class="nb-header">
         <nav class="nb-nav" aria-label="Primary">
           <a href="{home_link}" id="nav-home" class="{nav_home_cls}">{ICONS["home"]}<span>Home</span></a>
-          <a href="{cv_link}" target="_blank" rel="noopener noreferrer" class="nb-nav-item">{ICONS["cv"]}<span>CV</span></a>
+          <a href="{cv_link}" target="_blank" rel="noopener noreferrer" class="nb-nav-item">{ICONS["cv"]}<span>CV</span><span class="nb-nav-ext" aria-hidden="true">↗</span></a>
           <a href="{blog_link}" id="nav-blog" class="{nav_blog_cls}">{ICONS["blog"]}<span>Blog</span></a>
         </nav>
       </header>
