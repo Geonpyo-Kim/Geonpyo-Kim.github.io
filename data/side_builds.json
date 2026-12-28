@@ -30,8 +30,11 @@
       "context": "Personal Robotics Project",
       "description": "Implemented custom leader-follower teleoperation in ROS 2 Jazzy (Docker) for ROBOTIS OpenMANIPULATOR-X, which lacks official leader-follower control support, across Gazebo simulation and physical hardware.",
       "featured": false,
-      "media": "",
-      "mediaType": "placeholder-ros2",
+      "media": "assets/videos/projects/ros2-leader-follower.mp4",
+      "poster": "assets/images/projects/ros2-leader-follower.jpg",
+      "mediaFit": "cover",
+      "mediaBg": "#161a22",
+      "mediaType": "video",
       "links": [
         {
           "label": "Code",

@@ -1779,11 +1779,21 @@ img {
   cursor: default;
 }
 
-.nb-lightbox-box img {
+.nb-lightbox-box--video {
+  max-width: 820px;
+}
+
+.nb-lightbox-box img,
+.nb-lightbox-box video {
   width: 100%;
   max-height: 76vh;
   object-fit: contain;
   margin: 0 auto;
+  display: block;
+}
+
+.nb-lightbox-box video {
+  background: #161a22;
 }
 
 .nb-lightbox-foot {

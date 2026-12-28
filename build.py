@@ -368,10 +368,11 @@ def render_layout(
     </div>
   </div>
 
-  <!-- Lightbox Modal -->
+  <!-- Lightbox Modal (supports both images and videos) -->
   <div id="nb-lightbox" class="nb-lightbox" role="dialog" aria-modal="true" aria-hidden="true">
-    <div class="nb-lightbox-box">
+    <div id="nb-lightbox-box" class="nb-lightbox-box">
       <img id="nb-lightbox-img" src="" alt="" />
+      <video id="nb-lightbox-video" controls autoplay loop muted playsinline style="display:none;"></video>
       <div class="nb-lightbox-foot">
         <span id="nb-lightbox-cap"></span>
         <button type="button" id="nb-lightbox-close" class="nb-btn nb-btn--sm">Close</button>
@@ -397,9 +398,11 @@ def render_layout(
         }});
       }});
 
-      // Lightbox
+      // Lightbox (images + videos)
       var lb = document.getElementById('nb-lightbox');
+      var lbBox = document.getElementById('nb-lightbox-box');
       var lbImg = document.getElementById('nb-lightbox-img');
+      var lbVideo = document.getElementById('nb-lightbox-video');
       var lbCap = document.getElementById('nb-lightbox-cap');
       var lbClose = document.getElementById('nb-lightbox-close');
 
@@ -407,13 +410,49 @@ def render_layout(
         if (!lb) return;
         lb.classList.remove('is-open');
         lb.setAttribute('aria-hidden', 'true');
+        if (lbBox) lbBox.classList.remove('nb-lightbox-box--video');
+        if (lbVideo) {{
+          lbVideo.pause();
+          lbVideo.removeAttribute('src');
+          lbVideo.load();
+          lbVideo.style.display = 'none';
+        }}
+        if (lbImg) lbImg.style.display = 'block';
       }}
 
       document.querySelectorAll('[data-lightbox-src]').forEach(function (btn) {{
         btn.addEventListener('click', function (e) {{
           e.stopPropagation();
+          if (lbBox) lbBox.classList.remove('nb-lightbox-box--video');
+          if (lbVideo) {{
+            lbVideo.pause();
+            lbVideo.removeAttribute('src');
+            lbVideo.style.display = 'none';
+          }}
+          lbImg.style.display = 'block';
           lbImg.src = btn.getAttribute('data-lightbox-src');
           lbImg.alt = btn.getAttribute('data-lightbox-cap') || '';
+          lbCap.textContent = btn.getAttribute('data-lightbox-cap') || '';
+          lb.classList.add('is-open');
+          lb.setAttribute('aria-hidden', 'false');
+        }});
+      }});
+
+      document.querySelectorAll('[data-lightbox-video-src]').forEach(function (btn) {{
+        btn.addEventListener('click', function (e) {{
+          e.stopPropagation();
+          if (lbBox) lbBox.classList.add('nb-lightbox-box--video');
+          if (lbImg) {{
+            lbImg.style.display = 'none';
+            lbImg.removeAttribute('src');
+          }}
+          if (lbVideo) {{
+            lbVideo.style.display = 'block';
+            lbVideo.src = btn.getAttribute('data-lightbox-video-src');
+            lbVideo.currentTime = 0;
+            var playPromise = lbVideo.play();
+            if (playPromise && playPromise.catch) playPromise.catch(function () {{}});
+          }}
           lbCap.textContent = btn.getAttribute('data-lightbox-cap') || '';
           lb.classList.add('is-open');
           lb.setAttribute('aria-hidden', 'false');
@@ -453,7 +492,12 @@ def render_build_media(item: dict, prefix: str, allow_lightbox: bool = False) ->
             if poster:
                 p_src = poster if poster.startswith(("http://", "https://")) else f"{prefix}{poster}"
                 poster_attr = f' poster="{esc(p_src)}"'
-            return f'<div class="build-media" style="background:{esc(bg)}"><video src="{esc(src)}"{poster_attr} style="object-fit:{esc(fit)}" autoplay loop muted playsinline></video></div>'
+            lb_attrs = (
+                f' data-lightbox-video-src="{esc(src)}" data-lightbox-cap="{esc(item["title"])}" style="background:{esc(bg)};cursor:zoom-in;" title="Click to enlarge video"'
+                if allow_lightbox
+                else f' style="background:{esc(bg)}"'
+            )
+            return f'<div class="build-media"{lb_attrs}><video src="{esc(src)}"{poster_attr} style="object-fit:{esc(fit)};pointer-events:none;" autoplay loop muted playsinline></video></div>'
         lb_attrs = f' data-lightbox-src="{esc(src)}" data-lightbox-cap="{esc(item["title"])}" style="background:{esc(bg)};cursor:zoom-in;"' if allow_lightbox else f' style="background:{esc(bg)}"'
         return f'<div class="build-media"{lb_attrs}><img src="{esc(src)}" alt="{esc(item["title"])}" style="object-fit:{esc(fit)}" loading="lazy" /></div>'
 
