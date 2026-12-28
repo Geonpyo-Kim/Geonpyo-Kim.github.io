@@ -18,8 +18,7 @@
       "bullets": [
         "Developed the typed JSON contract schema validating VLM outputs into bounded planner-facing fields.",
         "Implemented six task primitives as predefined MoveIt 2 templates and verified that accepted semantic fields alter executed motion paths."
-      ],
-      "stack": "ROS 2 · MoveIt 2 · Isaac Sim · Isaac Lab · PaliGemma · Grounding DINO"
+      ]
     },
     {
       "code": "P2",
@@ -39,8 +38,7 @@
       "bullets": [
         "Implemented state-of-the-art MAPF baselines (CBS, LaCAM, PRIMAL2) for large-scale warehouse benchmarks.",
         "Conducted simulation experiments validating the proposed algorithm's robustness across varying agent densities."
-      ],
-      "stack": "MAPF · CBS · LaCAM · PRIMAL2 · Python · C++"
+      ]
     }
   ],
   "domestic": [
@@ -57,8 +55,7 @@
       "bullets": [
         "Collected teleoperated color-conditioned grasping demos on an SO-101 arm and fine-tuned SmolVLA and π0.5 via LeRobot.",
         "Showed that policies follow position shortcuts under color-position correlation, and that rebalancing dataset composition restores instruction-following."
-      ],
-      "stack": "SO-101 · LeRobot · SmolVLA · π0.5 · PyTorch"
+      ]
     }
   ]
 }
