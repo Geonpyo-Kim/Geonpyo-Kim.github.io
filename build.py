@@ -29,7 +29,7 @@ DIST_DIR = ROOT / "dist"
 ICONS = {
     "home": '<svg width="12" height="12" viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true"><rect x="5" y="1" width="2" height="1" fill="#e0601f"/><rect x="3" y="2" width="6" height="1" fill="#e0601f"/><rect x="1" y="3" width="10" height="2" fill="#e0601f"/><rect x="2" y="5" width="8" height="6" fill="#23232d"/><rect x="5" y="7" width="2" height="4" fill="#ffffff"/></svg>',
     "cv": '<svg width="12" height="12" viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true"><rect x="2" y="1" width="6" height="10" fill="#23232d"/><rect x="8" y="3" width="2" height="8" fill="#23232d"/><rect x="8" y="1" width="2" height="2" fill="#e0601f"/><rect x="4" y="4" width="4" height="1" fill="#ffffff"/><rect x="4" y="6" width="4" height="1" fill="#ffffff"/><rect x="4" y="8" width="3" height="1" fill="#ffffff"/></svg>',
-    "blog": '<svg width="12" height="12" viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true"><rect x="2" y="1" width="8" height="10" fill="#23232d"/><rect x="1" y="3" width="2" height="1" fill="#e0601f"/><rect x="1" y="6" width="2" height="1" fill="#e0601f"/><rect x="1" y="9" width="2" height="1" fill="#e0601f"/><rect x="4" y="3" width="4" height="1" fill="#ffffff"/><rect x="4" y="5" width="4" height="1" fill="#ffffff"/><rect x="4" y="7" width="3" height="1" fill="#ffffff"/></svg>',
+    "blog": '<svg width="12" height="12" viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true"><rect x="9" y="1" width="2" height="1" fill="#e0601f"/><rect x="8" y="2" width="3" height="1" fill="#e0601f"/><rect x="9" y="3" width="1" height="1" fill="#e0601f"/><rect x="7" y="3" width="2" height="1" fill="#23232d"/><rect x="6" y="4" width="3" height="1" fill="#23232d"/><rect x="5" y="5" width="3" height="1" fill="#23232d"/><rect x="4" y="6" width="3" height="1" fill="#23232d"/><rect x="3" y="7" width="3" height="1" fill="#23232d"/><rect x="2" y="8" width="3" height="1" fill="#23232d"/><rect x="1" y="9" width="2" height="1" fill="#e0601f"/><rect x="2" y="10" width="1" height="1" fill="#e0601f"/><rect x="1" y="10" width="1" height="1" fill="#23232d"/></svg>',
     "email": '<svg width="11" height="11" viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true"><rect x="1" y="2" width="10" height="8" fill="none" stroke="#e0601f" stroke-width="1.5"/><path d="M1 3l5 4 5-4" fill="none" stroke="#23232d" stroke-width="1.2"/></svg>',
     "scholar": '<svg width="11" height="11" viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true"><rect x="1" y="4" width="10" height="2" fill="#e0601f"/><rect x="3" y="2" width="6" height="2" fill="#23232d"/><rect x="3" y="6" width="6" height="4" fill="#23232d"/></svg>',
     "github": '<svg width="11" height="11" viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true"><rect x="3" y="2" width="6" height="7" fill="#23232d"/><rect x="2" y="4" width="8" height="4" fill="#23232d"/><rect x="4" y="4" width="1" height="2" fill="#e0601f"/><rect x="7" y="4" width="1" height="2" fill="#e0601f"/></svg>',
@@ -90,7 +90,7 @@ def render_inline(text: str, prefix: str) -> str:
     # Inline code
     text = re.sub(r"`([^`]+)`", lambda m: stash(f"<code>{esc(m.group(1))}</code>"), text)
     # Inline math $...$ (single line, not $$)
-    text = re.sub(r"(?<!\$)\$(?!\$)(.+?)(?<!\$)\$(?!\$)", lambda m: stash(f"${m.group(1)}$"), text)
+    text = re.sub(r"(?<!\$)\$(?!\$)(.+?)(?<!\$)\$(?!\$)", lambda m: stash(f"${esc(m.group(1))}$"), text)
 
     # Escape remaining HTML safely
     text = esc(text)
@@ -159,7 +159,7 @@ def render_markdown(md: str, prefix: str) -> str:
         # Display math block $$ ... $$
         if stripped.startswith("$$"):
             if stripped.endswith("$$") and len(stripped) > 4:
-                out.append(f"<p>{stripped}</p>")
+                out.append(f"<p>{esc(stripped)}</p>")
                 i += 1
                 continue
             math_lines = [stripped]
@@ -170,7 +170,35 @@ def render_markdown(md: str, prefix: str) -> str:
                     i += 1
                     break
                 i += 1
-            out.append("<p>" + "\n".join(math_lines) + "</p>")
+            out.append("<p>" + esc("\n".join(math_lines)) + "</p>")
+            continue
+
+        # Markdown pipe table
+        if stripped.startswith("|") and i + 1 < n and re.match(r"^\|[\s:|-]+\|$", lines[i + 1].strip()):
+            def split_row(row_str: str) -> list[str]:
+                inner = row_str.strip()
+                if inner.startswith("|"):
+                    inner = inner[1:]
+                if inner.endswith("|"):
+                    inner = inner[:-1]
+                return [c.strip() for c in inner.split("|")]
+
+            headers = split_row(stripped)
+            i += 2
+            body_rows = []
+            while i < n and lines[i].strip().startswith("|"):
+                body_rows.append(split_row(lines[i].strip()))
+                i += 1
+            ths = "".join(f"<th>{render_inline(h, prefix)}</th>" for h in headers)
+            trs = []
+            for r in body_rows:
+                while len(r) < len(headers):
+                    r.append("")
+                tds = "".join(f"<td>{render_inline(c, prefix)}</td>" for c in r[: len(headers)])
+                trs.append(f"<tr>{tds}</tr>")
+            out.append(
+                f'<div class="nb-table-wrap"><table><thead><tr>{ths}</tr></thead><tbody>{"".join(trs)}</tbody></table></div>'
+            )
             continue
 
         # Headings
@@ -234,7 +262,7 @@ def render_markdown(md: str, prefix: str) -> str:
             nxt = lines[i].strip()
             if (
                 not nxt
-                or nxt.startswith(("#", ">", "```", "$$"))
+                or nxt.startswith(("#", ">", "```", "$$", "|"))
                 or re.match(r"^[-*+]\s+", nxt)
                 or re.match(r"^\d+\.\s+", nxt)
                 or re.match(r"^!\[[^\]]*\]\([^)]+\)$", nxt)
@@ -284,6 +312,7 @@ def render_layout(
     prefix: str,
     cv_path: str,
     body_html: str,
+    sub_header_html: str = "",
     include_katex: bool = False,
     extra_script: str = "",
 ) -> str:
@@ -303,6 +332,8 @@ def render_layout(
 
     nav_home_cls = "nb-nav-item is-active" if active_nav == "home" else "nb-nav-item"
     nav_blog_cls = "nb-nav-item is-active" if active_nav == "blog" else "nb-nav-item"
+    header_cls = "nb-header nb-header--with-toc" if sub_header_html else "nb-header"
+    sub_header_block = f"\n{sub_header_html}" if sub_header_html else ""
 
     return f"""<!DOCTYPE html>
 <html lang="en">
@@ -319,13 +350,13 @@ def render_layout(
 <body>
   <div class="nb-wrap">
     <div class="nb-sheet">
-      <header class="nb-header">
+      <header class="{header_cls}">
         <nav class="nb-nav" aria-label="Primary">
           <a href="{home_link}" id="nav-home" class="{nav_home_cls}">{ICONS["home"]}<span>Home</span></a>
           <a href="{cv_link}" target="_blank" rel="noopener noreferrer" class="nb-nav-item">{ICONS["cv"]}<span>CV</span><span class="nb-nav-ext" aria-hidden="true">↗</span></a>
           <a href="{blog_link}" id="nav-blog" class="{nav_blog_cls}">{ICONS["blog"]}<span>Blog</span></a>
         </nav>
-      </header>
+      </header>{sub_header_block}
 
       <main>
 {body_html}
@@ -698,10 +729,11 @@ def build_home(profile: dict, news: dict, pubs: dict, cv_sec: dict, builds: dict
     recent_builds = builds.get("items", [])[: int(builds.get("recentCount", 2))]
     build_cards = []
     for b in recent_builds:
+        status_html = f' <span class="build-status">({esc(b["status"])})</span>' if b.get("status") else ""
         build_cards.append(f"""            <a href="builds/" class="build-card" data-save-builds-scroll>
               {render_build_media(b, "")}
               <div style="min-width:0">
-                <h3 class="build-title">{esc(b["title"])}</h3>
+                <h3 class="build-title">{esc(b["title"])}{status_html}</h3>
                 <p class="build-desc">{esc(b["description"])}</p>
               </div>
             </a>""")
@@ -757,6 +789,17 @@ def build_home(profile: dict, news: dict, pubs: dict, cv_sec: dict, builds: dict
     })();
     """
 
+    toc_html = """      <nav class="nb-toc" aria-label="Page sections">
+        <a href="#news"><span class="nb-toc-num">1</span>News</a>
+        <a href="#publications"><span class="nb-toc-num">2</span>Publications</a>
+        <a href="#experience"><span class="nb-toc-num">3</span>Experience</a>
+        <a href="#education"><span class="nb-toc-num">4</span>Education</a>
+        <a href="#awards"><span class="nb-toc-num">5</span>Awards</a>
+        <a href="#scholarships"><span class="nb-toc-num">6</span>Scholarships</a>
+        <a href="#recent-posts"><span class="nb-toc-num">7</span>Posts</a>
+        <a href="#side-builds"><span class="nb-toc-num">8</span>Side Builds</a>
+      </nav>"""
+
     body = "\n\n".join([hero_html, news_sec, pubs_sec, exp_sec, edu_sec, awards_sec, schol_sec, posts_sec, builds_sec])
     return render_layout(
         title=profile["siteTitle"],
@@ -765,6 +808,7 @@ def build_home(profile: dict, news: dict, pubs: dict, cv_sec: dict, builds: dict
         prefix="",
         cv_path=profile["cvPath"],
         body_html=body,
+        sub_header_html=toc_html,
         extra_script=home_script,
     )
 
@@ -840,17 +884,12 @@ def build_blog_index(profile: dict, posts: list[dict]) -> str:
 def build_blog_post(profile: dict, post: dict) -> str:
     prefix = "../../"
     body_html_rendered = render_markdown(post["body"], prefix)
-    src_note = (
-        f' · <a href="{esc(post["sourceUrl"])}" target="_blank" rel="noopener noreferrer" style="color:var(--nb-current)">Original Tistory</a>'
-        if post.get("sourceUrl")
-        else ""
-    )
 
     body = f"""        <article>
           <div class="post-header">
             <a href="../" class="post-back">← All posts</a>
             <h1 class="post-article-title">{esc(post["title"])}</h1>
-            <div class="post-article-meta">{esc(post["date"])} · {esc(post["category"])} · {esc(post["lang"])}{src_note}</div>
+            <div class="post-article-meta">{esc(post["date"])} · {esc(post["category"])} · {esc(post["lang"])}</div>
           </div>
           <div class="nb-prose">
 {body_html_rendered}
@@ -879,6 +918,7 @@ def build_side_builds_page(profile: dict, builds: dict) -> str:
         if b.get("featured"):
             cls += " build-card--featured"
             badge = '<span class="build-badge">★ Featured</span>'
+        status_html = f' <span class="build-status">({esc(b["status"])})</span>' if b.get("status") else ""
         links_html = "".join(
             f'<a href="{esc(lk["url"])}" target="_blank" rel="noopener noreferrer" class="nb-btn nb-btn--sm">{esc(lk["label"])}</a>'
             for lk in b.get("links", [])
@@ -889,7 +929,7 @@ def build_side_builds_page(profile: dict, builds: dict) -> str:
             {render_build_media(b, prefix, allow_lightbox=True)}
             <div>
               <div class="build-title-row">
-                <h2 class="build-title">{esc(b["title"])}</h2>
+                <h2 class="build-title">{esc(b["title"])}{status_html}</h2>
                 {badge}
               </div>
               <p class="build-desc">{esc(b["description"])}</p>

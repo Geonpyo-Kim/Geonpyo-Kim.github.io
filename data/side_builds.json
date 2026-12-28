@@ -14,7 +14,8 @@
     {
       "title": "Zotero Reading Grass",
       "description": "Contribution-heatmap site tracking daily paper reading dates synced from Zotero.",
-      "featured": true,
+      "featured": false,
+      "status": "soon",
       "media": "",
       "mediaType": "placeholder-zotero",
       "links": []
