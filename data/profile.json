@@ -10,7 +10,7 @@
   "cvPath": "assets/cv.pdf",
   "bio": [
     "I am an undergraduate student in Computer Science at <a href=\"https://www.dgist.ac.kr\" target=\"_blank\" rel=\"noopener noreferrer\">DGIST</a> and an undergraduate researcher at the <a href=\"https://sites.google.com/view/distributed-ai-lab\" target=\"_blank\" rel=\"noopener noreferrer\">CORE-AI Lab</a> advised by Prof. Jinhyun So. Previously, I worked at the <a href=\"https://csi.dgist.ac.kr/\" target=\"_blank\" rel=\"noopener noreferrer\">CSI Lab</a> with Prof. Kyung-Joon Park.",
-    "I work on <strong>robot learning</strong>. In particular, I am interested in using human biosignals (such as sEMG and EIM) to collect <strong>scalable, force-aware datasets</strong> for physical intelligence, as well as ensuring <strong>safety</strong> between high-level reasoning and physical execution.",
+    "My research interests are in <strong>robot learning</strong>. Specifically, I aim to use human biosignals (such as sEMG and EIM) to collect <strong>scalable, force-aware datasets</strong> for physical intelligence. I am also interested in ensuring <strong>safety</strong> between high-level reasoning and physical execution.",
     "As AI rapidly reshapes robotics and everyday life, I often think about how to live well in this era and what meaningful contributions I can make."
   ],
   "links": [
