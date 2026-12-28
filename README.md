@@ -19,7 +19,7 @@ All content is separated from design (`styles/site.css` / `build.py`):
 - **News** → edit `data/news.json` (drop photos into `assets/images/news/`)
 - **Publications** → edit `data/publications.json` (drop figures/GIFs into `assets/images/pubs/`)
 - **Experience / Education / Awards / Scholarships** → edit `data/cv_sections.json`
-- **Side Builds** → edit `data/side_builds.json` (drop screenshots/MP4s into `assets/images/builds/`)
+- **Side Projects** → edit `data/side_builds.json` (drop screenshots/MP4s into `assets/images/projects/` or `assets/videos/projects/`)
 - **Blog Posts (Markdown + KaTeX Math)** → add a new `.md` file in `content/blog/` (e.g., `2026-12-28-my-note.md`)
 - **CV PDF** → overwrite `assets/cv.pdf`
 

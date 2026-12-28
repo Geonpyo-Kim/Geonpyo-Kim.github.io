@@ -448,9 +448,23 @@ def render_build_media(item: dict, prefix: str, allow_lightbox: bool = False) ->
         bg = item.get("mediaBg", "#ffffff")
         fit = item.get("mediaFit", "cover")
         if media.lower().endswith((".mp4", ".webm")):
-            return f'<div class="build-media" style="background:{esc(bg)}"><video src="{esc(src)}" style="object-fit:{esc(fit)}" autoplay loop muted playsinline></video></div>'
+            poster = item.get("poster", "")
+            poster_attr = ""
+            if poster:
+                p_src = poster if poster.startswith(("http://", "https://")) else f"{prefix}{poster}"
+                poster_attr = f' poster="{esc(p_src)}"'
+            return f'<div class="build-media" style="background:{esc(bg)}"><video src="{esc(src)}"{poster_attr} style="object-fit:{esc(fit)}" autoplay loop muted playsinline></video></div>'
         lb_attrs = f' data-lightbox-src="{esc(src)}" data-lightbox-cap="{esc(item["title"])}" style="background:{esc(bg)};cursor:zoom-in;"' if allow_lightbox else f' style="background:{esc(bg)}"'
         return f'<div class="build-media"{lb_attrs}><img src="{esc(src)}" alt="{esc(item["title"])}" style="object-fit:{esc(fit)}" loading="lazy" /></div>'
+
+    if mtype == "placeholder-ros2":
+        return """<div class="build-media"><div class="mock-ros2">
+          <div class="mock-ros2-top"><span>ROS 2 Jazzy</span><span style="color:#ffb28a">Video soon</span></div>
+          <div class="mock-ros2-body">
+            <div>$ ros2 launch</div>
+            <div style="color:#ffffff">leader → follower</div>
+          </div>
+        </div></div>"""
 
     if mtype == "placeholder-widget":
         return """<div class="build-media"><div class="mock-widget">
@@ -468,6 +482,39 @@ def render_build_media(item: dict, prefix: str, allow_lightbox: bool = False) ->
         <span style="background:#f7d5bf"></span><span style="background:#f2f2f6"></span><span style="background:#ee9d6d"></span><span style="background:#e0601f"></span><span style="background:#b8262f"></span><span style="background:#f7d5bf"></span><span style="background:#e0601f"></span>
       </div>
     </div></div>"""
+
+
+def render_project_card(item: dict, prefix: str, archive: bool = False) -> str:
+    cls = "build-card build-card--archive" if archive else "build-card"
+    badge = ""
+    if archive and item.get("featured"):
+        cls += " build-card--featured"
+        badge = '<span class="build-badge">★ Featured</span>'
+
+    meta_parts = [p for p in [item.get("year", "").strip(), item.get("context", "").strip()] if p]
+    meta_html = f'<div class="build-meta">{esc(" · ".join(meta_parts))}</div>' if meta_parts else ""
+    status_html = f' <span class="build-status">({esc(item["status"])})</span>' if item.get("status") else ""
+
+    links_html = "".join(
+        f'<a href="{esc(lk["url"])}" target="_blank" rel="noopener noreferrer" class="nb-btn nb-btn--sm">{esc(lk["label"])}</a>'
+        for lk in item.get("links", [])
+        if lk.get("url")
+    )
+    links_block = f'<div class="pub-btn-group build-actions">{links_html}</div>' if links_html else ""
+    tag = "h2" if archive else "h3"
+
+    return f"""            <article class="{cls}">
+              {render_build_media(item, prefix, allow_lightbox=True)}
+              <div style="min-width:0">
+                {meta_html}
+                <div class="build-title-row">
+                  <{tag} class="build-title">{esc(item["title"])}{status_html}</{tag}>
+                  {badge}
+                </div>
+                <p class="build-desc">{esc(item["description"])}</p>
+                {links_block}
+              </div>
+            </article>"""
 
 
 def render_pub_card(pub: dict) -> str:
@@ -718,33 +765,25 @@ def build_home(profile: dict, news: dict, pubs: dict, cv_sec: dict, builds: dict
     posts_sec = f"""        <section class="nb-sec" id="recent-posts">
           <h2 class="nb-h2">
             <span class="nb-h2-title"><span class="nb-h2-num">7</span>Recent Posts</span>
-            <a href="blog/" class="nb-h2-link">All posts →</a>
+            <a href="blog/" class="nb-h2-link" data-save-posts-scroll>All posts ({len(posts)}) →</a>
           </h2>
           <div class="post-preview-list">
 {chr(10).join(post_items_html)}
           </div>
         </section>"""
 
-    # 8. Recent Side Builds (No dates; left visual thumbnail; saves scroll pos on All ->)
-    recent_builds = builds.get("items", [])[: int(builds.get("recentCount", 2))]
-    build_cards = []
-    for b in recent_builds:
-        status_html = f' <span class="build-status">({esc(b["status"])})</span>' if b.get("status") else ""
-        build_cards.append(f"""            <a href="builds/" class="build-card" data-save-builds-scroll>
-              {render_build_media(b, "")}
-              <div style="min-width:0">
-                <h3 class="build-title">{esc(b["title"])}{status_html}</h3>
-                <p class="build-desc">{esc(b["description"])}</p>
-              </div>
-            </a>""")
+    # 8. Recent Side Projects
+    all_projects = builds.get("items", [])
+    recent_projects = all_projects[: int(builds.get("recentCount", 3))]
+    project_cards = [render_project_card(p, "", archive=False) for p in recent_projects]
 
-    builds_sec = f"""        <section class="nb-sec" id="side-builds">
+    builds_sec = f"""        <section class="nb-sec" id="side-projects">
           <h2 class="nb-h2">
-            <span class="nb-h2-title"><span class="nb-h2-num">8</span>Recent Side Builds</span>
-            <a href="builds/" class="nb-h2-link" data-save-builds-scroll>All →</a>
+            <span class="nb-h2-title"><span class="nb-h2-num">8</span>Recent Side Projects</span>
+            <a href="projects/" class="nb-h2-link" data-save-projects-scroll>All ({len(all_projects)}) →</a>
           </h2>
           <div class="build-list">
-{chr(10).join(build_cards)}
+{chr(10).join(project_cards)}
           </div>
         </section>"""
 
@@ -766,23 +805,46 @@ def build_home(profile: dict, news: dict, pubs: dict, cv_sec: dict, builds: dict
         });
       }
 
-      // Save scroll Y when entering Side Builds archive so returning restores exact position
-      document.querySelectorAll('[data-save-builds-scroll]').forEach(function (a) {
+      // Save scroll Y when entering Side Projects or Blog from Home sections
+      document.querySelectorAll('[data-save-projects-scroll]').forEach(function (a) {
         a.addEventListener('click', function () {
-          try { sessionStorage.setItem('nb_builds_scroll_y', String(window.scrollY)); } catch (e) {}
+          try { sessionStorage.setItem('nb_projects_scroll_y', String(window.scrollY)); } catch (e) {}
         });
       });
+      document.querySelectorAll('[data-save-posts-scroll]').forEach(function (a) {
+        a.addEventListener('click', function () {
+          try {
+            sessionStorage.setItem('nb_posts_scroll_y', String(window.scrollY));
+            sessionStorage.setItem('nb_entered_blog_from_home', '1');
+          } catch (e) {}
+        });
+      });
+      var topNavBlog = document.getElementById('nav-blog');
+      if (topNavBlog) {
+        topNavBlog.addEventListener('click', function () {
+          try { sessionStorage.removeItem('nb_entered_blog_from_home'); } catch (e) {}
+        });
+      }
 
-      // Restore exact scroll Y when returning from /builds/
+      // Restore exact scroll Y when returning from /projects/ or /blog/
       try {
-        if (sessionStorage.getItem('nb_return_from_builds') === '1') {
-          sessionStorage.removeItem('nb_return_from_builds');
-          var savedY = parseInt(sessionStorage.getItem('nb_builds_scroll_y') || '', 10);
+        if (sessionStorage.getItem('nb_return_from_projects') === '1') {
+          sessionStorage.removeItem('nb_return_from_projects');
+          var savedY = parseInt(sessionStorage.getItem('nb_projects_scroll_y') || '', 10);
           if (!isNaN(savedY)) {
             window.scrollTo({ top: savedY, behavior: 'instant' });
           } else {
-            var sec = document.getElementById('side-builds');
+            var sec = document.getElementById('side-projects');
             if (sec) sec.scrollIntoView({ behavior: 'instant' });
+          }
+        } else if (sessionStorage.getItem('nb_return_from_posts') === '1') {
+          sessionStorage.removeItem('nb_return_from_posts');
+          var savedPostY = parseInt(sessionStorage.getItem('nb_posts_scroll_y') || '', 10);
+          if (!isNaN(savedPostY)) {
+            window.scrollTo({ top: savedPostY, behavior: 'instant' });
+          } else {
+            var psec = document.getElementById('recent-posts');
+            if (psec) psec.scrollIntoView({ behavior: 'instant' });
           }
         }
       } catch (e) {}
@@ -797,7 +859,7 @@ def build_home(profile: dict, news: dict, pubs: dict, cv_sec: dict, builds: dict
         <a href="#awards"><span class="nb-toc-num">5</span>Awards</a>
         <a href="#scholarships"><span class="nb-toc-num">6</span>Scholarships</a>
         <a href="#recent-posts"><span class="nb-toc-num">7</span>Posts</a>
-        <a href="#side-builds"><span class="nb-toc-num">8</span>Side Builds</a>
+        <a href="#side-projects"><span class="nb-toc-num">8</span>Side Projects</a>
       </nav>"""
 
     body = "\n\n".join([hero_html, news_sec, pubs_sec, exp_sec, edu_sec, awards_sec, schol_sec, posts_sec, builds_sec])
@@ -847,7 +909,10 @@ def build_blog_index(profile: dict, posts: list[dict]) -> str:
           </a>""")
 
     body = f"""        <section>
-          <h1 class="nb-h1">Blog</h1>
+          <div class="nb-page-head">
+            <h1 class="nb-h1">Blog</h1>
+            <a href="../" id="blog-back" class="nb-back-btn"><span class="nb-back-arrow" aria-hidden="true">←</span><span>Back to Home</span></a>
+          </div>
           <div class="blog-filters">{''.join(filter_btns)}</div>
           <div class="blog-card-list">
 {chr(10).join(cards)}
@@ -867,6 +932,18 @@ def build_blog_index(profile: dict, posts: list[dict]) -> str:
           });
         });
       });
+
+      var back = document.getElementById('blog-back');
+      if (back) {
+        back.addEventListener('click', function () {
+          try {
+            if (sessionStorage.getItem('nb_entered_blog_from_home') === '1') {
+              sessionStorage.removeItem('nb_entered_blog_from_home');
+              sessionStorage.setItem('nb_return_from_posts', '1');
+            }
+          } catch (e) {}
+        });
+      }
     })();
     """
 
@@ -887,7 +964,7 @@ def build_blog_post(profile: dict, post: dict) -> str:
 
     body = f"""        <article>
           <div class="post-header">
-            <a href="../" class="post-back">← All posts</a>
+            <a href="../" class="nb-back-btn nb-back-btn--sm" style="margin-bottom:16px;"><span class="nb-back-arrow" aria-hidden="true">←</span><span>All posts</span></a>
             <h1 class="post-article-title">{esc(post["title"])}</h1>
             <div class="post-article-meta">{esc(post["date"])} · {esc(post["category"])} · {esc(post["lang"])}</div>
           </div>
@@ -907,69 +984,45 @@ def build_blog_post(profile: dict, post: dict) -> str:
     )
 
 
-def build_side_builds_page(profile: dict, builds: dict) -> str:
+def build_side_projects_page(profile: dict, builds: dict) -> str:
     prefix = "../"
     # Sort featured first in the archive while keeping newest order within each group
     items = sorted(builds.get("items", []), key=lambda x: (0 if x.get("featured") else 1))
-    cards = []
-    for b in items:
-        cls = "build-card build-card--archive"
-        badge = ""
-        if b.get("featured"):
-            cls += " build-card--featured"
-            badge = '<span class="build-badge">★ Featured</span>'
-        status_html = f' <span class="build-status">({esc(b["status"])})</span>' if b.get("status") else ""
-        links_html = "".join(
-            f'<a href="{esc(lk["url"])}" target="_blank" rel="noopener noreferrer" class="nb-btn nb-btn--sm">{esc(lk["label"])}</a>'
-            for lk in b.get("links", [])
-            if lk.get("url")
-        )
-        links_block = f'<div class="pub-btn-group" style="margin-top:10px">{links_html}</div>' if links_html else ""
-        cards.append(f"""          <article class="{cls}">
-            {render_build_media(b, prefix, allow_lightbox=True)}
-            <div>
-              <div class="build-title-row">
-                <h2 class="build-title">{esc(b["title"])}{status_html}</h2>
-                {badge}
-              </div>
-              <p class="build-desc">{esc(b["description"])}</p>
-              {links_block}
-            </div>
-          </article>""")
+    cards = [render_project_card(b, prefix, archive=True) for b in items]
 
     body = f"""        <section>
-          <div style="display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:24px;">
-            <h1 class="nb-h1">Side Builds</h1>
-            <a href="../#side-builds" id="builds-back" class="nb-h2-link">← Back to Home</a>
+          <div class="nb-page-head">
+            <h1 class="nb-h1">Side Projects</h1>
+            <a href="../#side-projects" id="projects-back" class="nb-back-btn"><span class="nb-back-arrow" aria-hidden="true">←</span><span>Back to Home</span></a>
           </div>
           <div class="build-list">
 {chr(10).join(cards)}
           </div>
         </section>"""
 
-    builds_script = """
+    projects_script = """
     (function () {
       function markReturn() {
-        try { sessionStorage.setItem('nb_return_from_builds', '1'); } catch (e) {}
+        try { sessionStorage.setItem('nb_return_from_projects', '1'); } catch (e) {}
       }
-      var back = document.getElementById('builds-back');
+      var back = document.getElementById('projects-back');
       var navHome = document.getElementById('nav-home');
       if (back) back.addEventListener('click', markReturn);
       if (navHome) {
-        navHome.href = '../#side-builds';
+        navHome.href = '../#side-projects';
         navHome.addEventListener('click', markReturn);
       }
     })();
     """
 
     return render_layout(
-        title=f"Side Builds — {profile['siteTitle']}",
-        description=f"Small AI utilities and side builds by {profile['name']}.",
+        title=f"Side Projects — {profile['siteTitle']}",
+        description=f"Side projects, robotics builds, and coursework by {profile['name']}.",
         active_nav="home",
         prefix=prefix,
         cv_path=profile["cvPath"],
         body_html=body,
-        extra_script=builds_script,
+        extra_script=projects_script,
     )
 
 
@@ -1003,10 +1056,17 @@ def main() -> None:
         post_dir.mkdir(parents=True, exist_ok=True)
         (post_dir / "index.html").write_text(build_blog_post(profile, post), encoding="utf-8")
 
-    # Side Builds archive
-    builds_out = DIST_DIR / "builds"
-    builds_out.mkdir(parents=True, exist_ok=True)
-    (builds_out / "index.html").write_text(build_side_builds_page(profile, builds), encoding="utf-8")
+    # Side Projects archive (+ clean redirect from legacy /builds/)
+    projects_out = DIST_DIR / "projects"
+    projects_out.mkdir(parents=True, exist_ok=True)
+    (projects_out / "index.html").write_text(build_side_projects_page(profile, builds), encoding="utf-8")
+
+    builds_redirect = DIST_DIR / "builds"
+    builds_redirect.mkdir(parents=True, exist_ok=True)
+    (builds_redirect / "index.html").write_text(
+        '<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8" /><meta http-equiv="refresh" content="0; url=../projects/" /><link rel="canonical" href="../projects/" /><title>Redirecting…</title></head><body><p>Redirecting to <a href="../projects/">Side Projects</a>…</p></body></html>',
+        encoding="utf-8",
+    )
 
     print(f"Built site into {DIST_DIR} ({len(posts)} blog posts).")
 

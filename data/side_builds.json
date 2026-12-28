@@ -1,9 +1,11 @@
 {
-  "recentCount": 2,
+  "recentCount": 3,
   "items": [
     {
       "title": "Desktop AI Usage Widget",
-      "description": "Lightweight desktop widget monitoring remaining AI usage quotas across Antigravity, Claude, and ChatGPT.",
+      "year": "2026",
+      "context": "Personal Tool",
+      "description": "Built as a lightweight desktop utility to monitor remaining AI usage quotas across Antigravity, Claude, and ChatGPT at a glance.",
       "featured": false,
       "media": "assets/images/builds/ai-usage-widget.jpg",
       "mediaFit": "contain",
@@ -13,11 +15,58 @@
     },
     {
       "title": "Zotero Reading Grass",
-      "description": "Contribution-heatmap site tracking daily paper reading dates synced from Zotero.",
-      "featured": false,
+      "year": "",
+      "context": "Personal Tool",
       "status": "soon",
+      "description": "Planned personal reading tracker that syncs paper-reading dates from Zotero into a GitHub-style contribution heatmap.",
+      "featured": false,
       "media": "",
       "mediaType": "placeholder-zotero",
+      "links": []
+    },
+    {
+      "title": "ROS 2 Leader-Follower for OpenMANIPULATOR-X",
+      "year": "2025",
+      "context": "Personal Robotics Project",
+      "description": "Implemented custom leader-follower teleoperation in ROS 2 Jazzy (Docker) for ROBOTIS OpenMANIPULATOR-X, which lacks official leader-follower control support, across Gazebo simulation and physical hardware.",
+      "featured": false,
+      "media": "",
+      "mediaType": "placeholder-ros2",
+      "links": [
+        {
+          "label": "Code",
+          "url": "https://github.com/Geonpyo-Kim/ros2_leader_follower"
+        }
+      ]
+    },
+    {
+      "title": "Third-Person Shooter Game in Unity",
+      "year": "2024",
+      "context": "Course Project · Game Engine Basics",
+      "description": "Final project for Game Engine Basics (Keimyung Univ. exchange): a three-stage 3D third-person shooter built in Unity and C# with monster combat, zoom-in Cinemachine camera, door unlocking, and chest objectives.",
+      "featured": false,
+      "media": "assets/images/projects/unity-tps.jpg",
+      "mediaFit": "cover",
+      "mediaBg": "#1d222c",
+      "mediaType": "image",
+      "links": [
+        {
+          "label": "Code",
+          "url": "https://github.com/Geonpyo-Kim/Unity-TPS-Game"
+        }
+      ]
+    },
+    {
+      "title": "Crank-Rocker Mechanism for Wheelchairs",
+      "year": "2023",
+      "context": "Course Project · Kinematics",
+      "description": "Term project for Kinematics aimed at reducing shoulder strain on manual wheelchairs by converting forward-arm reciprocating motion into continuous wheel rotation, synthesized via Freudenstein's equation and validated in Linkage 2D.",
+      "featured": false,
+      "media": "assets/videos/projects/wheelchair-linkage.mp4",
+      "poster": "assets/images/projects/wheelchair-linkage.jpg",
+      "mediaFit": "contain",
+      "mediaBg": "#ffffff",
+      "mediaType": "video",
       "links": []
     }
   ]

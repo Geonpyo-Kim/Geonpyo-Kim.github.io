@@ -311,6 +311,61 @@ img {
   text-decoration: underline;
 }
 
+/* Subpage heading row + tactile Back to Home button */
+.nb-page-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px 16px;
+  margin-bottom: 24px;
+}
+
+.nb-back-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 32px;
+  padding: 0 13px;
+  background: var(--nb-sheet);
+  border: 1px solid var(--nb-line-strong);
+  color: var(--nb-ink2);
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 500;
+  text-decoration: none;
+  box-shadow: 2px 2px 0 var(--nb-panel);
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease, box-shadow 140ms ease, transform 80ms ease;
+}
+
+.nb-back-btn:hover {
+  background: var(--nb-wash);
+  border-color: var(--nb-feature);
+  color: var(--nb-ink);
+  box-shadow: 2px 2px 0 rgba(224, 96, 31, 0.18);
+}
+
+.nb-back-btn:active {
+  transform: translate(1px, 1px);
+  box-shadow: none;
+}
+
+.nb-back-btn--sm {
+  height: 28px;
+  padding: 0 10px;
+  font-size: 12.5px;
+}
+
+.nb-back-arrow {
+  display: inline-block;
+  color: var(--nb-feature);
+  transition: transform 140ms ease;
+}
+
+.nb-back-btn:hover .nb-back-arrow {
+  transform: translateX(-2px);
+}
+
 /* Hero */
 .nb-hero {
   display: grid;
@@ -1473,20 +1528,20 @@ img {
 }
 
 /* ==========================================================================
-   8. RECENT SIDE BUILDS & ARCHIVE
+   8. RECENT SIDE PROJECTS & ARCHIVE
    ========================================================================== */
 .build-list {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 14px;
 }
 
 .build-card {
   display: grid;
-  grid-template-columns: 168px minmax(0, 1fr);
-  gap: 18px;
-  align-items: center;
-  padding: 12px 16px 12px 12px;
+  grid-template-columns: 184px minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+  padding: 14px 18px 14px 14px;
   border: 1px solid var(--nb-line);
   background: var(--nb-sheet);
   text-decoration: none;
@@ -1494,8 +1549,8 @@ img {
 }
 
 .build-card:hover {
-  background: var(--nb-panel);
-  border-color: var(--nb-line-strong);
+  background: var(--nb-wash);
+  border-color: rgba(224, 96, 31, 0.42);
 }
 
 .build-card--featured {
@@ -1509,8 +1564,8 @@ img {
 }
 
 .build-card--archive {
-  grid-template-columns: 224px minmax(0, 1fr);
-  padding: 16px;
+  grid-template-columns: 232px minmax(0, 1fr);
+  padding: 16px 18px;
 }
 
 @media (max-width: 600px) {
@@ -1533,6 +1588,13 @@ img {
   width: 100%;
   height: 100%;
   object-fit: cover;
+}
+
+.build-meta {
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  color: var(--nb-muted);
+  margin-bottom: 3px;
 }
 
 .build-title-row {
@@ -1567,13 +1629,44 @@ img {
 }
 
 .build-desc {
-  margin: 4px 0 0;
+  margin: 5px 0 0;
   font-size: 14.5px;
-  line-height: 1.55;
+  line-height: 1.56;
   color: var(--nb-ink2);
 }
 
-/* Placeholder visual previews for Side Builds until screenshots/videos are dropped in */
+.build-actions {
+  margin-top: 10px;
+}
+
+/* Placeholder visual previews for Side Projects until screenshots/videos are dropped in */
+.mock-ros2 {
+  width: 100%;
+  height: 100%;
+  background: #1b2029;
+  color: #cbd5e1;
+  padding: 11px 12px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  font-family: var(--font-mono);
+  font-size: 11px;
+}
+
+.mock-ros2-top {
+  display: flex;
+  justify-content: space-between;
+  gap: 6px;
+  color: #94a3b8;
+}
+
+.mock-ros2-body {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  color: #7dd3fc;
+  font-size: 11.5px;
+}
 .mock-widget {
   width: 100%;
   height: 100%;
