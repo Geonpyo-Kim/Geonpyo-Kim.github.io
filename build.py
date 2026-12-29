@@ -313,10 +313,34 @@ def render_layout(
     cv_path: str,
     body_html: str,
     ga_id: str = "",
+    og_url: str = "",
+    og_image: str = "",
+    og_image_dims: tuple[int, int] | None = None,
+    og_type: str = "website",
     sub_header_html: str = "",
     include_katex: bool = False,
     extra_script: str = "",
 ) -> str:
+    og_lines = [
+        f'  <meta property="og:type" content="{esc(og_type)}" />',
+        f'  <meta property="og:title" content="{esc(title)}" />',
+        f'  <meta property="og:description" content="{esc(description)}" />',
+    ]
+    if og_url:
+        og_lines.append(f'  <meta property="og:url" content="{esc(og_url)}" />')
+    if og_image:
+        og_lines.append(f'  <meta property="og:image" content="{esc(og_image)}" />')
+        if og_image_dims:
+            og_lines.append(f'  <meta property="og:image:width" content="{og_image_dims[0]}" />')
+            og_lines.append(f'  <meta property="og:image:height" content="{og_image_dims[1]}" />')
+        og_lines.append('  <meta name="twitter:card" content="summary_large_image" />')
+        og_lines.append(f'  <meta name="twitter:image" content="{esc(og_image)}" />')
+    else:
+        og_lines.append('  <meta name="twitter:card" content="summary" />')
+    og_lines.append(f'  <meta name="twitter:title" content="{esc(title)}" />')
+    og_lines.append(f'  <meta name="twitter:description" content="{esc(description)}" />')
+    og_head = "\n" + "\n".join(og_lines)
+
     ga_head = ""
     if ga_id:
         ga_esc = esc(ga_id)
@@ -355,7 +379,7 @@ def render_layout(
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>{esc(title)}</title>
-  <meta name="description" content="{esc(description)}" />{ga_head}
+  <meta name="description" content="{esc(description)}" />{og_head}{ga_head}
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=Noto+Sans+KR:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,500;8..60,600&display=swap" rel="stylesheet" />
@@ -920,6 +944,9 @@ def build_home(profile: dict, news: dict, pubs: dict, cv_sec: dict, builds: dict
         <a href="#side-projects"><span class="nb-toc-num">8</span>Side Projects</a>
       </nav>"""
 
+    site_url = profile.get("siteUrl", "").rstrip("/")
+    og_img_rel = profile.get("ogImage", "").lstrip("/")
+    og_img_abs = f"{site_url}/{og_img_rel}" if (site_url and og_img_rel) else ""
     body = "\n\n".join([hero_html, news_sec, pubs_sec, exp_sec, edu_sec, awards_sec, schol_sec, posts_sec, builds_sec])
     return render_layout(
         title=profile["siteTitle"],
@@ -929,6 +956,9 @@ def build_home(profile: dict, news: dict, pubs: dict, cv_sec: dict, builds: dict
         cv_path=profile["cvPath"],
         body_html=body,
         ga_id=profile.get("gaMeasurementId", ""),
+        og_url=f"{site_url}/" if site_url else "",
+        og_image=og_img_abs,
+        og_image_dims=(1200, 630) if og_img_abs else None,
         sub_header_html=toc_html,
         extra_script=home_script,
     )
@@ -1006,6 +1036,9 @@ def build_blog_index(profile: dict, posts: list[dict]) -> str:
     })();
     """
 
+    site_url = profile.get("siteUrl", "").rstrip("/")
+    og_img_rel = profile.get("ogImage", "").lstrip("/")
+    og_img_abs = f"{site_url}/{og_img_rel}" if (site_url and og_img_rel) else ""
     return render_layout(
         title=f"Blog — {profile['siteTitle']}",
         description=f"Paper notes and technical blog by {profile['name']}.",
@@ -1014,6 +1047,9 @@ def build_blog_index(profile: dict, posts: list[dict]) -> str:
         cv_path=profile["cvPath"],
         body_html=body,
         ga_id=profile.get("gaMeasurementId", ""),
+        og_url=f"{site_url}/blog/" if site_url else "",
+        og_image=og_img_abs,
+        og_image_dims=(1200, 630) if og_img_abs else None,
         extra_script=filter_script,
     )
 
@@ -1033,6 +1069,16 @@ def build_blog_post(profile: dict, post: dict) -> str:
           </div>
         </article>"""
 
+    site_url = profile.get("siteUrl", "").rstrip("/")
+    og_img_rel = profile.get("ogImage", "").lstrip("/")
+    post_thumb = post.get("thumbnail", "").strip()
+    if post_thumb:
+        og_img_abs = post_thumb if post_thumb.startswith(("http://", "https://")) else (f"{site_url}/{post_thumb.lstrip('/')}" if site_url else "")
+        og_dims = None
+    else:
+        og_img_abs = f"{site_url}/{og_img_rel}" if (site_url and og_img_rel) else ""
+        og_dims = (1200, 630) if og_img_abs else None
+
     return render_layout(
         title=f"{post['title']} — {profile['siteTitle']}",
         description=post.get("summary") or post["title"],
@@ -1041,6 +1087,10 @@ def build_blog_post(profile: dict, post: dict) -> str:
         cv_path=profile["cvPath"],
         body_html=body,
         ga_id=profile.get("gaMeasurementId", ""),
+        og_url=f"{site_url}/blog/{post['slug']}/" if site_url else "",
+        og_image=og_img_abs,
+        og_image_dims=og_dims,
+        og_type="article",
         include_katex=True,
     )
 
@@ -1076,6 +1126,9 @@ def build_side_projects_page(profile: dict, builds: dict) -> str:
     })();
     """
 
+    site_url = profile.get("siteUrl", "").rstrip("/")
+    og_img_rel = profile.get("ogImage", "").lstrip("/")
+    og_img_abs = f"{site_url}/{og_img_rel}" if (site_url and og_img_rel) else ""
     return render_layout(
         title=f"Side Projects — {profile['siteTitle']}",
         description=f"Side projects, robotics builds, and coursework by {profile['name']}.",
@@ -1084,6 +1137,9 @@ def build_side_projects_page(profile: dict, builds: dict) -> str:
         cv_path=profile["cvPath"],
         body_html=body,
         ga_id=profile.get("gaMeasurementId", ""),
+        og_url=f"{site_url}/projects/" if site_url else "",
+        og_image=og_img_abs,
+        og_image_dims=(1200, 630) if og_img_abs else None,
         extra_script=projects_script,
     )
 
