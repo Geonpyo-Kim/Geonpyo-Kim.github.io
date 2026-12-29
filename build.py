@@ -312,10 +312,24 @@ def render_layout(
     prefix: str,
     cv_path: str,
     body_html: str,
+    ga_id: str = "",
     sub_header_html: str = "",
     include_katex: bool = False,
     extra_script: str = "",
 ) -> str:
+    ga_head = ""
+    if ga_id:
+        ga_esc = esc(ga_id)
+        ga_head = f"""
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id={ga_esc}"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){{dataLayer.push(arguments);}}
+    gtag('js', new Date());
+    gtag('config', '{ga_esc}');
+  </script>"""
+
     katex_head = ""
     if include_katex:
         katex_head = """
@@ -341,7 +355,7 @@ def render_layout(
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>{esc(title)}</title>
-  <meta name="description" content="{esc(description)}" />
+  <meta name="description" content="{esc(description)}" />{ga_head}
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=Noto+Sans+KR:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,500;8..60,600&display=swap" rel="stylesheet" />
@@ -914,6 +928,7 @@ def build_home(profile: dict, news: dict, pubs: dict, cv_sec: dict, builds: dict
         prefix="",
         cv_path=profile["cvPath"],
         body_html=body,
+        ga_id=profile.get("gaMeasurementId", ""),
         sub_header_html=toc_html,
         extra_script=home_script,
     )
@@ -998,6 +1013,7 @@ def build_blog_index(profile: dict, posts: list[dict]) -> str:
         prefix="../",
         cv_path=profile["cvPath"],
         body_html=body,
+        ga_id=profile.get("gaMeasurementId", ""),
         extra_script=filter_script,
     )
 
@@ -1024,6 +1040,7 @@ def build_blog_post(profile: dict, post: dict) -> str:
         prefix=prefix,
         cv_path=profile["cvPath"],
         body_html=body,
+        ga_id=profile.get("gaMeasurementId", ""),
         include_katex=True,
     )
 
@@ -1066,6 +1083,7 @@ def build_side_projects_page(profile: dict, builds: dict) -> str:
         prefix=prefix,
         cv_path=profile["cvPath"],
         body_html=body,
+        ga_id=profile.get("gaMeasurementId", ""),
         extra_script=projects_script,
     )
 
